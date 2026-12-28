@@ -15,7 +15,7 @@ Este repositório contém o código das modificações e o gerador local. O cód
 
 ## Gerar no Windows x64
 
-Use Python 3.10 ou mais recente, Node.js 22 ou mais recente e GNU Binutils do MinGW-w64 com as, ld e objcopy no PATH. O gerador usa as bibliotecas padrão. Ele verifica os hashes SHA-256 dos originais antes de gerar os arquivos.
+Use PowerShell 7 (pwsh), Python 3.10 ou mais recente, Node.js 22 ou mais recente e GNU Binutils do MinGW-w64 com as, ld e objcopy no PATH. O gerador usa as bibliotecas padrão. Ele verifica os hashes SHA-256 dos originais antes de gerar os arquivos.
 
 1. Separe uma pasta com os originais vodka-launcher.exe e vodka.exe da versão 0.9.2. O gerador rejeita versões modificadas.
 2. Na raiz deste repositório, execute o comando abaixo, substituindo o caminho pelo da sua pasta.
@@ -35,8 +35,9 @@ Para testar, escolha 15 FPS e ative a intro. Verifique no F9 a mudança para 30 
 - build.py verifica os arquivos, monta as tabelas de FPS e gera os executáveis.
 - launcher.cjs adapta localmente a interface compactada no launcher.
 - intro.s implementa o temporizador x86-64 e a restauração do limite.
-- logo.svg contém o símbolo do VentanIa.
+- logo.svg contém o símbolo do VentanIa. icon.ps1 gera sete tamanhos pelo WPF e icon_resource.py incorpora o ícone ao launcher e grava dist/VentanIa.ico.
 
 ## Licença
 
 O código das modificações deste repositório é disponibilizado sob a GNU GPL v3. Consulte [LICENSE](LICENSE). Os componentes externos mantêm suas respectivas licenças. Não inclua a pasta dist, arquivos de jogo, logs pessoais ou executáveis em contribuições.
+

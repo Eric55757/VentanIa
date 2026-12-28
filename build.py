@@ -1,5 +1,6 @@
 import struct as s,re,pathlib
 import sys, hashlib, subprocess
+from icon_resource import embed_icon
 if not __debug__: raise SystemExit("Ative as verificações do Python.")
 if len(sys.argv)!=2: raise SystemExit("Uso: python build.py PASTA_DOS_ORIGINAIS")
 inputs=pathlib.Path(sys.argv[1]).resolve()
@@ -12,6 +13,7 @@ for n,h in expected.items():
 if out.resolve()==inputs: raise SystemExit("Use outra pasta de entrada.")
 def run(*args): subprocess.run(args,check=True)
 out.mkdir(exist_ok=True)
+run("pwsh", "-NoProfile", "-STA", "-File", "icon.ps1")
 run("node","launcher.cjs",str(inputs/"vodka-launcher.exe"))
 run("as","intro.s","-o","dist/intro.o")
 symbols=dict(rendered=0x532cfe4,loglevel=0x29ca690,read_option=0x12781c0,live=0x11ab1d0,current=0x532315c,target=0x532cfe0,deadline=0x532cfe8)
@@ -95,6 +97,7 @@ for name in ['vodka-launcher','vodka']:
   assert b[0x11ba07f-3072]==50
   b[0x11ba07f-3072]=52
  else:
+  embed_icon(b,out)
   k=bytes.fromhex("bd04effe00000100"+"0900000000000200"*2)
   assert b.count(k)==1
   b=b.replace(k,k.replace(bytes.fromhex("00000200"),bytes.fromhex("00000400")))
