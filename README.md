@@ -2,7 +2,17 @@
 
 # VentanIa 0.9.4
 
-**Continuação independente do Vodka.** O VentanIa mantém modificações comunitárias para a versão Windows x64 do Vodka 0.9.2. A numeração 0.9.4 identifica esta edição local. Os créditos pelo projeto original pertencem à equipe do Vodka.
+**Continuação independente do Vodka.** O VentanIa mantém modificações comunitárias para a versão Windows x64 do Vodka 0.9.2. A numeração 0.9.4 identifica esta edição local. O VODKA original foi criado por **skuza**.
+
+## Créditos do projeto original
+
+- **skuza e colaboradores do VODKA** desenvolveram a versão para Windows x64 da qual o VentanIa deriva.
+- **[roystonfernz21](https://github.com/roystonfernz21) e colaboradores do larp (CNF build)** forneceram a base de código usada diretamente pelo VODKA.
+- **Marvisak e colaboradores do VIctory** desenvolveram a camada original de compatibilidade com Xbox Series.
+- **ivall e colaboradores do XCL** forneceram uma referência para o comportamento do jogo.
+- **TrustNo1 e colaboradores do Darner** contribuíram com os controles de teclado e mouse e a interação com o mapa e os menus.
+
+O [guia original do VODKA, preservado pelo Vodka Continued](https://git.gtahub.st/ClemEsBot1/vodka-continued/src/branch/main/docs/vodka-guide.md#license-and-credits), reúne os créditos completos e detalha as contribuições de cada projeto.
 
 ## Escopo e respeito aos direitos autorais
 
