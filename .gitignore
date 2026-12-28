@@ -1,0 +1,9 @@
+dist/
+*.exe
+*.dll
+*.log
+*.o
+*.bin
+*.br
+*.tmp
+__pycache__/

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+ <title>VentanIa</title>
+ <rect width="96" height="96" rx="24" fill="#092335"/>
+ <path fill="#55E7D2" d="M8 21h26l12 35 13-25Q65 19 80 19h9L55 77H36L24 40Z"/>
+ <path fill="#F3FCFF" d="M7 31h22l4 9H16zm6 15h21l4 9H22z"/>
+ <path fill="#FFBD63" d="M67 53h21L66 71l7-12H64z"/>
+</svg>
