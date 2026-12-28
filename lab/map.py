@@ -13,7 +13,7 @@ run('objcopy','-j','.text','-O','binary','menulab.tmp','menulab.bin')
 m=(w/'menulab.bin').read_bytes()
 assert len(m)==512 and hashlib.sha256(m).hexdigest()=='1fc13bc21d60f5c059291abc96042d8ada6d499aebda5f80c5e0bd00e3566d4d'
 b=bytearray(Path('outputs/VentanIa-1.0.0/ventania.exe').read_bytes())
-assert hashlib.sha256(b).hexdigest()=='ec81b1b792d3654ea6d62445e4908671525336674ac1c3a933480904f8ed907f'
+assert hashlib.sha256(b).hexdigest()=='9322c18259412a3af50035328d962accccc38b5c53b3c6c0c010e70ec9c579ea'
 i=0x2930d2-3072
 assert b[i:i+9].hex()=='4883c4285b5d5f5ec3'
 b[i:i+9]=bytes([233])+struct.pack('<i',0x53cf3a0-0x2930d7)+bytes([144])*4

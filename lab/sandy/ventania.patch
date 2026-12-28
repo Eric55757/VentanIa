@@ -1,0 +1,261 @@
+--- a/runtime/apps/larp/build.rs
++++ b/runtime/apps/larp/build.rs
+@@ -34,7 +34,12 @@
+         println!("cargo:rustc-link-arg-bins=/DELAYLOAD:d3d12.dll");
+         println!("cargo:rustc-link-arg-bins=delayimp.lib");
+     }
+-    replacements();
++    if std::env::var_os("LAB_PACKAGED_SHADERS").is_none() { replacements(); }
++    if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu") {
++        println!("cargo:rustc-link-arg-bins=-luuid"); let path=std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("agility.def");
++        std::fs::write(&path,"EXPORTS\nD3D12SDKVersion DATA\nD3D12SDKPath DATA\n").unwrap();
++        println!("cargo:rustc-link-arg-bins={}",path.display());
++    }
+     build_id();
+ }
+ 
+@@ -203,3 +208,4 @@
+     compile_pending(jobs, &mut failed);
+     assert!(failed.is_empty(), "replacement shaders:\n{}", failed.join("\n"));
+ }
++
+--- a/runtime/apps/larp/src/main.rs
++++ b/runtime/apps/larp/src/main.rs
+@@ -233,8 +233,33 @@
+         anyhow::ensure!(path.is_file(), "No default settings");
+         return Ok(());
+     }
++    #[cfg(windows)]
++    if std::env::args_os().nth(1).as_deref()==Some(std::ffi::OsStr::new("lab-check")) {
++        use larp_gpu::frame::lab_fps as fps;
++        #[link(name="kernel32")]
++        unsafe extern "system" { fn GetModuleFileNameW(module:usize,buf:*mut u16,len:u32)->u32; }
++        let h=larp_gpu::mesh_proxy_module();
++        anyhow::ensure!(h!=0,"Mesh library unavailable");
++        let mut path=[0u16;1024];
++        // SAFETY: live module handle and writable buffer of the indicated length.
++        let len=unsafe{GetModuleFileNameW(h,path.as_mut_ptr(),path.len() as u32)};
++        anyhow::ensure!(len>0 && len<1024,"Cannot read graphics module path");
++        println!("D3D12: {}",String::from_utf16_lossy(&path[..len as usize]));
++        if std::env::var("VENTANIA_INTRO").as_deref()==Ok("1") {
++            fps::poll();
++            fps::audio();
++            fps::poll();
++            std::thread::sleep(std::time::Duration::from_millis(15050));
++            fps::poll();
++            fps::map(true);
++            fps::poll();
++            fps::map(false);
++            fps::poll();
++        }
++        return Ok(());
++    }
+     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("sp-version")) {
+-        println!("1.0.8");
++        println!("1.0.9-ventania.1.0.1");
+         return Ok(());
+     }
+     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("sp-protocol")) { println!("sp-runtime-1"); return Ok(()); }
+@@ -372,3 +397,4 @@
+     anyhow::ensure!(game.is_some(), "no paths given and LARP_GAME_DIR is not set");
+     Ok(game.into_iter().collect())
+ }
++
+--- a/runtime/apps/larp/src/delayload.rs
++++ b/runtime/apps/larp/src/delayload.rs
+@@ -46,3 +46,40 @@
+     }
+     larp_gpu::mesh_proxy_module() as *mut c_void
+ }
++// GNU builds do not have the MSVC delay-load helper. Resolve each D3D12
++// entry point through the same process-local module selector as MSVC.
++#[cfg(target_env="gnu")]
++mod gnu_d3d {
++ use std::{ffi::c_void,sync::OnceLock};
++ #[link(name="kernel32")]
++ unsafe extern "system" {
++    fn GetProcAddress(module:usize,name:*const u8)->*const c_void;
++ }
++ type P=*mut c_void;
++ macro_rules! entry {
++    ($import:ident,$func:ident,$($arg:ident:$ty:ty),*)=>{
++        #[unsafe(no_mangle)]
++        #[used]
++        pub static $import:unsafe extern "system" fn($($ty),*)->i32=$func;
++        #[allow(non_snake_case)]
++        #[unsafe(no_mangle)]
++        pub unsafe extern "system" fn $func($($arg:$ty),*)->i32{
++            type Api=unsafe extern "system" fn($($ty),*)->i32;
++            static API:OnceLock<Option<Api>>=OnceLock::new();
++            let address=API.get_or_init(||{
++                let module=larp_gpu::mesh_proxy_module();
++                if module==0{return None;}
++                // SAFETY: the selected library is retained for the process lifetime.
++                let ptr=unsafe{GetProcAddress(module,concat!(stringify!($func),"\0").as_ptr())};
++                if ptr.is_null(){None}else{Some(unsafe{std::mem::transmute::<*const c_void,Api>(ptr)})}
++            });
++            match address{Some(f)=>unsafe{f($($arg),*)},None=>0x8007007fu32 as i32}
++        }
++    }
++ }
++ entry!(__imp_D3D12CreateDevice,D3D12CreateDevice,adapter:P,level:u32,iid:P,out:P);
++ entry!(__imp_D3D12GetDebugInterface,D3D12GetDebugInterface,iid:P,out:P);
++ entry!(__imp_D3D12SerializeRootSignature,D3D12SerializeRootSignature,desc:P,version:u32,blob:P,err:P);
++ entry!(__imp_D3D12SerializeVersionedRootSignature,D3D12SerializeVersionedRootSignature,desc:P,blob:P,err:P);
++}
++
+--- a/runtime/crates/larp-loader/build.rs
++++ b/runtime/crates/larp-loader/build.rs
+@@ -2,14 +2,18 @@
+     println!("cargo:rerun-if-changed=native");
+     let target = std::env::var("TARGET").expect("TARGET");
+     if target.starts_with("x86_64-pc-windows-") {
++        let root=std::path::PathBuf::from(std::env::var_os("LAB_CLANG").unwrap());
++        let dir=root.parent().unwrap().parent().unwrap().join("x86_64-w64-mingw32/lib");
++        std::fs::copy(dir.join("libc++.dll.a"),std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("libc++.dll.a")).unwrap();
+         cc::Build::new()
+             .cpp(true)
+             .std("c++20")
+-            .flag("/utf-8")
+-            .flag("/EHsc")
++             .compiler(std::env::var("LAB_CLANG").unwrap())
++            .flag("-fms-extensions")
+             .define("WIN32_LEAN_AND_MEAN", None)
+             .define("NOMINMAX", None)
+             .file("native/sandy_bridge.cpp")
+             .compile("sandy_bridge");
+     }
+ }
++
+--- a/runtime/crates/larp-gpu/src/frame.rs
++++ b/runtime/crates/larp-gpu/src/frame.rs
+@@ -165,6 +165,8 @@
+     first: u64,
+ }
+ 
++#[path = "lab_fps.rs"]
++pub mod lab_fps;
+ static CLOCK: Mutex<Option<Clock>> = Mutex::new(None);
+ static MIP_SAMPLE: Mutex<Option<mip_limits::Sample>> = Mutex::new(None);
+ static FRAME: AtomicU64 = AtomicU64::new(0);
+@@ -237,7 +239,7 @@
+     _period: u32,
+     _flags: u32,
+ ) -> HRESULT {
+-    let interval = effective_interval_us(length);
++    let interval = lab_fps::interval().unwrap_or_else(||effective_interval_us(length));
+     tracing::info!(?interval, asked_us = length, "frame interval: asked by the title");
+     set_clock_interval(interval);
+     S_OK
+@@ -308,6 +310,7 @@
+     larp_tracy::title_thread_name("title: waits for frame events");
+     let _zones = crate::submitzones::enter(crate::submitzones::Place::FrameWait);
+     let origin = kind == ORIGIN;
++    if origin {lab_fps::poll();}
+     let (mut tick, mut wait) = next_tick(kind);
+     let limit = Duration::from_millis(u64::from(timeout_ms));
+     // A poll: its time is up before the clock's next tick can come.
+--- /dev/null
++++ b/runtime/crates/larp-gpu/src/lab_fps.rs
+@@ -0,0 +1,44 @@
++use std::{sync::{OnceLock,atomic::{AtomicU64,AtomicU32,Ordering::Relaxed}},time::{Duration,Instant}};
++static START:OnceLock<Instant>=OnceLock::new();
++static AUDIO:OnceLock<u64>=OnceLock::new();
++static MAP:AtomicU64=AtomicU64::new(0);
++static BASE:OnceLock<AtomicU32>=OnceLock::new();
++static LAST:AtomicU32=AtomicU32::new(0);
++fn ms()->u64{START.get_or_init(Instant::now).elapsed().as_millis() as u64+1}
++fn base()->&'static AtomicU32{BASE.get_or_init(||AtomicU32::new(std::env::var("VENTANIA_FPS").ok().and_then(|s|s.parse().ok()).filter(|n| (10..=120).contains(n)).unwrap_or(0)))}
++pub fn audio(){
++ if std::env::var("VENTANIA_INTRO").as_deref()==Ok("1"){AUDIO.get_or_init(ms);}
++}
++pub fn map(active:bool){MAP.store(if active{ms()+500}else{0},Relaxed)}
++pub fn change(rate:Option<u32>){base().store(rate.unwrap_or(0),Relaxed)}
++fn desired(rate:u32,t:u64,start:Option<u64>,until:u64)->(u32,&'static str){
++ if rate==0{return(0,"auto")}
++ if start.is_some_and(|s|t>=s&&t-s<15000){return(30,"intro")}
++ if t<until&&rate<30{return(30,"map")}
++ (rate,"game")
++}
++pub fn poll(){
++ let rate=base().load(Relaxed);
++ if rate==0 {LAST.store(0,Relaxed);return}
++ let (fps,reason)=desired(rate,ms(),AUDIO.get().copied(),MAP.load(Relaxed));
++ if LAST.swap(fps,Relaxed)!=fps {
++   super::apply_live_fps(Some(fps));
++   eprintln!("VentanIa Lab | {} ms | {} | cap={} fps",ms(),reason,fps);
++ }
++}
++pub fn interval()->Option<Duration>{
++ let fps=LAST.load(Relaxed) as u64;
++ (fps!=0).then(||Duration::from_micros((1000000+fps/2)/fps))
++}
++#[cfg(test)]
++mod tests{
++ use super::*;
++ #[test] fn caps(){
++ for n in [0,10,12,15,20,24,25,28,30,40,60,120]{
++ assert_eq!(desired(n,90000,None,0).0,n);
++ assert_eq!(desired(n,104999,Some(90000),0).0,if n==0{0}else{30});
++ assert_eq!(desired(n,105000,Some(90000),0).0,n);
++ assert_eq!(desired(n,106000,Some(90000),106500).0,if n==0{0}else{n.max(30)});
++ assert_eq!(desired(n,106500,Some(90000),106500).0,n);
++ }}
++}
+--- a/runtime/crates/larp-game/src/settings.rs
++++ b/runtime/crates/larp-game/src/settings.rs
+@@ -451,7 +451,7 @@
+         // target interval and the game timer's least step from it at
+         // every apply.
+         target: field(0x660, Kind::U32),
+-        choices: &[c("20", 20.0), c("24", 24.0), c("25", 25.0), c("28", 28.0), c("30", 30.0), c("40", 40.0), c("60", 60.0)],
++        choices: &[c("10", 10.0), c("12", 12.0), c("15", 15.0), c("20", 20.0), c("24", 24.0), c("25", 25.0), c("28", 28.0), c("30", 30.0), c("40", 40.0), c("60", 60.0), c("120", 120.0)],
+         when: When::Now,
+         env: Some("LARP_FRAME_RATE"),
+     },
+--- a/runtime/crates/larp-hle/src/modules/apu.rs
++++ b/runtime/crates/larp-hle/src/modules/apu.rs
+@@ -150,6 +150,7 @@
+             std::env::var("LARP_OPUS").as_deref().map(str::trim),
+             Ok("pure") | Ok("opus-pure") | Ok("0")
+         );
++        larp_gpu::frame::lab_fps::audio();
+         if on {
+             tracing::info!("audio decoder: Opus packets decoded with libopus 1.5.2 (set LARP_OPUS=pure for opus-pure)");
+         }
+--- a/runtime/crates/larp-hle/src/settings.rs
++++ b/runtime/crates/larp-hle/src/settings.rs
+@@ -1226,6 +1226,7 @@
+         return;
+     }
+     if let Some(fps) = live_frame_rate {
++        larp_gpu::frame::lab_fps::change(fps);
+         larp_gpu::frame::apply_live_fps(fps);
+     }
+     // SAFETY: the manager's vtable and its set slot (the table); the set
+--- a/runtime/crates/larp-hle/src/mouselook.rs
++++ b/runtime/crates/larp-hle/src/mouselook.rs
+@@ -992,6 +992,7 @@
+ pub fn menu_or_paused() -> Option<&'static str> {
+     let state = read_menu_or_paused();
+     if BASE.load(Ordering::Acquire) != 0 {
++        larp_gpu::frame::lab_fps::map(state == Some("map"));
+         larp_gpu::portable::menu(state);
+     }
+     state
+@@ -1240,6 +1241,7 @@
+ }
+ 
+ fn forget_map() {
++    larp_gpu::frame::lab_fps::map(false);
+     LIVE_MAP_HANDLER.store(0, Ordering::Release);
+     LIVE_MAP_CAM.store(0, Ordering::Release);
+     LAST_MAP_UPDATE_US.store(0, Ordering::Release);
+@@ -1261,6 +1263,7 @@
+         if map_handler_bound(base, handler) {
+             LIVE_MAP_HANDLER.store(handler as usize, Ordering::Release);
+             LAST_MAP_UPDATE_US.store(now_us().max(1), Ordering::Release);
++            larp_gpu::frame::lab_fps::map(map_active());
+         } else if LIVE_MAP_HANDLER.load(Ordering::Relaxed) == handler as usize {
+             forget_map();
+         }

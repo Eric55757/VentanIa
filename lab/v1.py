@@ -24,10 +24,10 @@ for g in (False,True):
  pe=u(60)
  secs={bytes(b[i:i+8]).rstrip(bytes(1)):i for i in range(pe+264,pe+264+40*s.unpack_from('<H',b,pe+6)[0],40)}
  r=secs[b'.rdata'];raw=u(r+20);delta=u(r+12)-raw-0xc00
- b=b.replace(b'0.9.4',b'1.0.0')
+ b=b.replace(b'0.9.4',b'1.0.1')
  if g:
   assert b[0x11b947f:0x11b9486]==b'4\xc7\x000.9.'
-  b[0x11b947f:0x11b9486]=b'0\xc7\x001.0.'
+  b[0x11b947f:0x11b9486]=b'1\xc7\x001.0.'
   point(0x132581b,0x1bbaf0c,add(b'VentanIa'))
   change(0x132581b-14,5,8)
   point(0x1334970,0x1bbb760,add(b'\x09VentanIa \xc0\0'))
@@ -45,9 +45,9 @@ for g in (False,True):
    assert b[i:i+8]==b'vodka.ex' and b[i+len(code)-3]==101
    b[i-2:i-2+len(code)]=code
   b=b.replace(wide('VODKA Launcher'),wide('VentanIa')+bytes(12))
-  b=b.replace(wide('0.9.4'),wide('1.0.0'))
+  b=b.replace(wide('0.9.4'),wide('1.0.1'))
   v=b[0x148a650:0x148a814]
-  v[48:64]=s.pack('<4I',65536,0,65536,0)
+  v[48:64]=s.pack('<4I',65536,65536,65536,65536)
   for off in [0,0x5c,0x80]:
    print(hex(off),s.unpack_from('<H',v,off)[0])
    s.pack_into('<H',v,off,s.unpack_from('<H',v,off)[0]+16)

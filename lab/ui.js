@@ -18,7 +18,7 @@ function labPanel(root,show){
  function status(){
  const native=modes.avx==="native"&&modes.mesh==="native";
  box.querySelector("#lab-engine").textContent=native?"Play · VentanIa Lab":"Play · Compatibility / Series S 1.0.2.1";
- box.querySelector("#lab-info").textContent=native?"Native CPU and GPU. Keeps custom FPS limits and 30 FPS during the intro and on the map.":"Direct launch with separate saves and cache. Auto detects support. No intro or map boost. Limits below 20 FPS and 120 FPS use the engine default. Select Native for both to return to Lab.";
+ box.querySelector("#lab-info").textContent=native?"Native CPU and GPU. Keeps custom FPS limits and 30 FPS during the intro and on the map.":"Direct launch with separate saves and cache. Auto detects support. Custom caps, the optional 15-second intro and the map boost also work here. Select Native for both to return to the original Lab engine.";
  }
  for(const k of ["mesh","avx"]){
  let select=box.querySelector("#lab-"+k);

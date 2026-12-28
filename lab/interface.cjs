@@ -16,7 +16,7 @@ v+='\n'+fs.readFileSync("work/adapters.js","utf8")
 const css=fs.readFileSync("work/atelier.css","utf8")
 v=';{const style=document.createElement("style");style.textContent='+JSON.stringify(css)+';document.head.append(style)}\n'+v
 edit('b("start_process",{config:n.config,kind:e,changes:{}})','b("start_process",{config:labConfig(n.config,e),kind:e,changes:{}})')
-edit('VentanIa 1.0.0 · Créditos a skuza e colaboradores','VentanIa Lab · 30 FPS on map')
+edit('VentanIa 1.0.1 · Créditos a skuza e colaboradores','VentanIa Lab · 30 FPS on map')
 v=v.replaceAll('document.title="VentanIa"','document.title="VentanIa Lab"')
 v+='\n'+fs.readFileSync('work/ui.js','utf8')
 assert(!v.includes('lab-folder')&&!v.includes('SandyPascal.exe'))

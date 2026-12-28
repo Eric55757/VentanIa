@@ -2,8 +2,8 @@ const fs=require('fs'), z=require('zlib'),assert=require('assert')
 const b=fs.readFileSync('base/VentanIa Launcher.exe')
 let v=z.brotliDecompressSync(b.subarray(0xe9869b,0xe9869b+b.readUInt32LE(0xf12b40))).toString()
 console.log(v.match(/.{24}V[oO][dD][kK][aA].{28}/g).filter(x=>/contin|skuza|[Vv]odka|[Vv]odk[aA]/.test(x)).slice(-12))
-v=v.replaceAll('0.9.4','1.0.0').replaceAll('vodka.exe','ventania.exe').replaceAll('vodka\\.exe','ventania\\.exe').replaceAll('VODKA','VentanIa').replaceAll('Vodka','VentanIa').replaceAll('||"vodka",','||"ventania",').replaceAll('?"vodka-":','?"ventania-":')
-v=v.replace('Continuação independente do VentanIa','VentanIa 1.0.0 · Créditos a skuza e colaboradores').replaceAll('vodka-win64','ventania-win64')
+v=v.replaceAll('0.9.4','1.0.1').replaceAll('vodka.exe','ventania.exe').replaceAll('vodka\\.exe','ventania\\.exe').replaceAll('VODKA','VentanIa').replaceAll('Vodka','VentanIa').replaceAll('||"vodka",','||"ventania",').replaceAll('?"vodka-":','?"ventania-":')
+v=v.replace('Continuação independente do VentanIa','VentanIa 1.0.1 · Créditos a skuza e colaboradores').replaceAll('vodka-win64','ventania-win64')
 v+=String.raw`
 ;(()=>{
 const brand=s=>s.replace(/(?<![\w.\\/])vodka\.exe\b/gi,"ventania.exe").replace(/(?<![\w.\\/])vodka(?![\w.\\/:-])/gi,"VentanIa");

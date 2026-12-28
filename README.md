@@ -1,10 +1,10 @@
 <p align="center"><img src="logo.svg" width="96" alt="Símbolo do VentanIa"></p>
 
-# VentanIa Lab 1.0.0
+# VentanIa Lab 1.0.1
 
 **Continuação independente do Vodka.** O VentanIa mantém modificações comunitárias para a versão Windows x64 do Vodka 0.9.2. A numeração do VentanIa é independente. O VODKA original foi criado por **skuza**.
 
-[Baixar a pré-release para Windows x64](https://github.com/Eric55757/VentanIa/releases/tag/v1.0.0-lab) · [Novidades, requisitos e modos de compatibilidade](RELEASE-1.0.0.md)
+[Baixar a versão 1.0.1 para Windows x64](https://github.com/Eric55757/VentanIa/releases/tag/v1.0.1) · [Novidades, requisitos e modos de compatibilidade](RELEASE-1.0.1.md)
 
 ## Créditos do projeto original
 
@@ -28,30 +28,39 @@ O VentanIa é independente da Rockstar Games e da Take-Two Interactive. As refer
 
 Se você representa um titular de direitos e identificou material específico que merece revisão, abra uma [issue](https://github.com/Eric55757/VentanIa/issues/new) indicando o arquivo, as linhas ou o commit e a obra em questão. Isso permite avaliar o trecho apontado e corrigir o problema sem expor dados pessoais em público.
 
-## Novidades desde a 0.9.4
+## O que mudou desde a 1.0.0
 
-- **Settings → Adapters** traz dois seletores independentes com Auto, Native e Emulated. O painel lateral explica o impacto de cada recurso. As escolhas ficam salvas para a próxima partida.
-- **Play** inicia o motor adequado sem abrir um segundo launcher. A integração de compatibilidade usa o [SandyPascal 1.0.9](https://github.com/alerthw/SandyPascal/tree/v1.0.9), de alerthw e colaboradores.
-- **Arcade** adiciona fundo pontilhado, cartões com bordas marcadas e detalhes em violeta. Os temas anteriores continuam disponíveis. Em telas largas, a navegação fica na lateral.
-- O launcher, o título da janela e o overlay nativo usam a identidade VentanIa. O motor principal agora se chama `ventania.exe`.
-- No motor nativo, abrir o mapa eleva limites inferiores a 30 FPS para 30. Ao fechar, o limite escolhido volta. O ajuste não se aplica aos demais menus nem ao modo foto.
+- **Stop Game** agora encerra o motor de compatibilidade junto com o processo que o iniciou. Salve a partida antes de usar o botão, pois o encerramento é forçado.
+- **Intro a 30 FPS** nos dois motores. Ative a opção de intro e escolha um limite numérico. Os 15 segundos começam com a inicialização do decodificador de áudio Opus. Ao terminar, o limite escolhido volta.
+- **Mapa a 30 FPS** nos dois motores. Com um limite numérico abaixo de 30, abrir o mapa eleva o limite para 30 e fechar restaura o valor anterior. Outros menus e o modo foto ficam fora do ajuste.
+- **Limites personalizados** de 10, 12, 15 e 120 FPS também chegam ao motor de compatibilidade. As trocas de limite desse motor ficam registradas em `Compatibility/LabData/adapters.log`.
 
-### O que muda em relação ao Vodka original
+| Exemplo com a opção de intro ligada | Limite |
+| --- | ---: |
+| Durante o jogo | 15 FPS |
+| Primeiros 15 segundos da intro | 30 FPS |
+| Mapa aberto | 30 FPS |
+| Ao sair do mapa | 15 FPS |
 
-Além dos recursos acima, o VentanIa oferece limites de **10, 12 e 15 FPS**, preserva Auto e os limites de 20, 30, 40, 60 e 120 FPS. Com um limite numérico, a opção de intro aplica 30 FPS por 15 segundos a partir do início da decodificação do áudio e depois restaura o limite. Os botões promocionais foram removidos e o botão de atualização do rodapé ficou inativo.
+Esses valores são limites. O FPS efetivo depende do hardware e da cena.
 
-### Qual modo escolher?
+### Modos e requisitos
 
-| AVX2 e Mesh Shaders | Comportamento ao jogar |
-| --- | --- |
-| Ambos em Native | Usa o motor VentanIa com os limites extras e os ajustes da intro e do mapa. |
-| Qualquer opção em Auto ou Emulated | Usa o motor de compatibilidade para Series S 1.0.2.1. Auto detecta o suporte ao recurso correspondente. Emulated força a alternativa de compatibilidade. |
+Em **Settings → Adapters**, escolha **Auto**, **Native** ou **Emulated** separadamente para AVX2 e Mesh Shaders. Com ambos em Native, o Play usa o motor original do VentanIa Lab. Qualquer outra combinação usa a versão adaptada do [SandyPascal 1.0.9](https://github.com/alerthw/SandyPascal/tree/v1.0.9) de alerthw e colaboradores, diretamente pelo VentanIa.
 
-O modo de compatibilidade usa saves e cache separados em `Compatibility/LabData`. Não inclui os ajustes da intro e do mapa. Limites menores que 20 FPS e 120 FPS voltam ao padrão do motor. A tradução de CPU ainda requer AVX e SSE4.2. A GPU precisa de driver DirectX 12 com Enhanced Barriers, Shader Model 6.6 e Wave32. A emulação pode aumentar o tempo de quadro e o consumo de memória.
+O modo de compatibilidade tem como alvo Series S 1.0.2.1 e mantém saves e cache separados em `Compatibility/LabData`. A tradução de CPU ainda exige AVX e SSE4.2. A GPU precisa de suporte a DirectX 12, Enhanced Barriers, Shader Model 6.6 e Wave32. A emulação pode aumentar o uso de CPU e memória.
+
+**Frame Generation:** nos testes anteriores do projeto, limitar a 15 FPS melhorou a estabilidade e a fluidez. Com 10 FPS, o Frame Generation não funcionou nos testes. Algumas artes e animações ainda usam a identidade do Vodka.
+
+## Diferenças em relação ao Vodka
+
+O VentanIa adiciona os limites de 10, 12 e 15 FPS e as opções de intro e mapa descritas acima. O launcher inclui a aba Adapters com explicações, o tema Arcade e a identidade visual do VentanIa. Os botões promocionais foram removidos e o botão de atualização do rodapé ficou inativo.
 
 ## Estrutura
 
-- [lab/](lab/) contém as mudanças da versão 1.0.0, incluindo a interface, o controle do mapa e a integração com o motor de compatibilidade.
+O [patch do motor de compatibilidade](lab/sandy/ventania.patch) registra as mudanças sobre o SandyPascal 1.0.9.
+
+- [lab/](lab/) contém as mudanças da versão 1.0.1, incluindo a interface, o controle do mapa e a integração com o motor de compatibilidade.
 - Na raiz, build.py verifica os arquivos, monta as tabelas de FPS e gera os executáveis.
 - launcher.cjs adapta localmente a interface compactada no launcher.
 - intro.s implementa o temporizador x86-64 e a restauração do limite.

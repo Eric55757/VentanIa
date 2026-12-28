@@ -3,8 +3,29 @@ using System.IO;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Text;
+using System.Runtime.InteropServices;
+using System.ComponentModel;
 
 class LabAdapter {
+ [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr CreateJobObject(IntPtr attrs,string name);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool SetInformationJobObject(IntPtr job,int kind,IntPtr info,uint size);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool AssignProcessToJobObject(IntPtr job,IntPtr process);
+ [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+ // Hold the only job handle for the bridge lifetime. Its children inherit
+ // membership, not the handle. Terminating the bridge closes the job.
+ static void BindLifetime(){
+  if(IntPtr.Size!=8)throw new PlatformNotSupportedException("Windows x64 required");
+  IntPtr job=CreateJobObject(IntPtr.Zero,null);
+  if(job==IntPtr.Zero)throw new Win32Exception();
+  const int size=144; // JOBOBJECT_EXTENDED_LIMIT_INFORMATION, x64
+  var info=Marshal.AllocHGlobal(size);
+  try{
+   Marshal.Copy(new byte[size],0,info,size);
+   Marshal.WriteInt32(info,16,0x2000); // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+   if(!SetInformationJobObject(job,9,info,size)||!AssignProcessToJobObject(job,GetCurrentProcess()))
+    throw new Win32Exception();
+  }finally{Marshal.FreeHGlobal(info);}
+ }
 
  static string Mode(char c){return c=='a'?"auto":c=='n'?"native":"emulated";}
  static int Main(string[] args){
@@ -39,20 +60,38 @@ class LabAdapter {
  env["LARP_DATA_DIR"]=data;
  env["VODKA_LOG_DIR"]=Directory.CreateDirectory(Path.Combine(profile,"logs")).FullName;
  env.Remove("LARP_FRAME_RATE");
+ env.Remove("VENTANIA_FPS");
+ env.Remove("VENTANIA_INTRO");
+ BindLifetime();
  if(!String.IsNullOrEmpty(src)){
   string ini=Path.Combine(src,"7952987A","settings.ini");
   if(File.Exists(ini)){
-   string settings=Regex.Replace(File.ReadAllText(ini),@"(?im)^\s*frame_rate\s*=\s*(?:intro)?(\w+)[^\r\n]*",m=>{
-    string val=m.Groups[1].Value;
-    return "frame_rate = "+(Regex.IsMatch(val,"^(20|24|25|28|30|40|60)$")?val:"default");
+   string settings=Regex.Replace(File.ReadAllText(ini),@"(?im)^\s*frame_rate\s*=\s*(intro)?(\w+)[^\r\n]*",m=>{
+    string val=m.Groups[2].Value;
+    if(Regex.IsMatch(val,"^(10|12|15|20|24|25|28|30|40|60|120)$")){
+     env["VENTANIA_FPS"]=val;
+     env["VENTANIA_INTRO"]=m.Groups[1].Success?"1":"0";
+     return "frame_rate = "+val;
+    }
+    return "frame_rate = default";
    });
    string title=Directory.CreateDirectory(Path.Combine(data,"7952987A")).FullName;
    File.WriteAllText(Path.Combine(title,"settings.ini"),settings,new UTF8Encoding(false));
   }
  }
- string line="VentanIa Lab | SP_CPU="+cpu+" SP_MESH="+mesh+" LARP_MESHEMU="+env["LARP_MESHEMU"]+" | Series S";
+ string line="VentanIa Lab | SP_CPU="+cpu+" SP_MESH="+mesh+" LARP_MESHEMU="+env["LARP_MESHEMU"]+" | Series S | FPS="+(env["VENTANIA_FPS"]??"auto")+" intro="+(env["VENTANIA_INTRO"]??"0");
  Console.Error.WriteLine(line);
  File.AppendAllText(Path.Combine(profile,"adapters.log"),DateTime.Now.ToString("s")+" "+line+Environment.NewLine);
- using(var child=Process.Start(p)){child.WaitForExit();return child.ExitCode;}
+ p.RedirectStandardError=true;
+ using(var child=Process.Start(p)){
+  string msg;
+  while((msg=child.StandardError.ReadLine())!=null){
+   if(msg.StartsWith("VentanIa Lab |")){
+    Console.Error.WriteLine(msg);
+    File.AppendAllText(Path.Combine(profile,"adapters.log"),DateTime.Now.ToString("s")+" "+msg+Environment.NewLine);
+   }else if(msg.Contains("ERROR")||msg.Contains("panicked")||msg.Contains("fps=")||msg.Contains("Error:"))Console.Error.WriteLine(msg);
+  }
+  child.WaitForExit();return child.ExitCode;
+ }
  }catch(Exception e){Console.Error.WriteLine("VentanIa Lab: "+e.Message);return 1;}
  }}
