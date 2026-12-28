@@ -32,23 +32,6 @@ Se você representa um titular de direitos e identificou material específico qu
 - O novo [ícone do Windows](VentanIa.ico) vem incorporado ao launcher em sete tamanhos, de 16 a 256 pixels. O arquivo separado é opcional.
 - O cabeçalho identifica o VentanIa e dá crédito ao Vodka. O botão de atualização do rodapé fica inativo. Outros componentes originais podem acessar a rede.
 
-## Gerar no Windows x64
-
-Use PowerShell 7 (pwsh), Python 3.10 ou mais recente, Node.js 22 ou mais recente e GNU Binutils do MinGW-w64 com as, ld e objcopy no PATH. O gerador usa as bibliotecas padrão. Ele verifica os hashes SHA-256 dos originais antes de gerar os arquivos.
-
-1. Separe uma pasta com os originais vodka-launcher.exe e vodka.exe da versão 0.9.2. O gerador rejeita versões modificadas.
-2. Na raiz deste repositório, execute o comando abaixo, substituindo o caminho pelo da sua pasta.
-
-```powershell
-python build.py "D:\Vodka-original"
-node --check dist/ui.mjs
-```
-
-3. Copie apenas dist/VentanIa.exe e dist/vodka.exe para uma **cópia** da instalação completa. Preserve os arquivos originais.
-4. Abra `VentanIa.exe`. Se o Explorador ainda mostrar o ícone antigo, renomeie o launcher para `VentanIa Launcher.exe` e abra-o pelo novo nome. Confira se o caminho do motor aponta para o vodka.exe da cópia. O nome do motor, as pastas de configuração e algumas referências visuais internas ao Vodka foram mantidos por compatibilidade.
-
-Para testar, escolha 15 FPS e ative a intro. Verifique no F9 a mudança para 30 e o retorno a 15. Repita com a opção desativada. A identificação de quadros gerados depende do contador usado.
-
 ## Estrutura
 
 - build.py verifica os arquivos, monta as tabelas de FPS e gera os executáveis.
