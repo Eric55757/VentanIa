@@ -4,13 +4,22 @@
 
 **Continuação independente do Vodka.** O VentanIa mantém modificações comunitárias para a versão Windows x64 do Vodka 0.9.2. A numeração 0.9.4 identifica esta edição local. Os créditos pelo projeto original pertencem à equipe do Vodka.
 
-Este repositório contém o código das modificações e o gerador local. O código-fonte original do Vodka, executáveis, DLLs e arquivos de jogo ficam fora do repositório. A compilação requer cópias locais compatíveis.
+## Escopo e respeito aos direitos autorais
+
+O objetivo do VentanIa é permitir que a comunidade examine, teste e melhore o controle de FPS e a interface do Vodka. Para isso, publicamos o código que aplica as alterações localmente e a identidade visual do VentanIa. Quem quiser revisar o temporizador, por exemplo, pode ler [intro.s](intro.s) sem baixar o jogo.
+
+O [gerador](build.py) verifica os dois executáveis do Vodka por SHA-256, lê os arquivos locais e grava as versões modificadas em `dist/`. Ele não baixa o jogo nem altera seus arquivos. O repositório não hospeda os executáveis originais ou modificados, o código-fonte completo do Vodka, arquivos do GTA VI, músicas, modelos, texturas, chaves de acesso ou links para obter esses materiais.
+
+O VentanIa é independente da Rockstar Games e da Take-Two Interactive. As referências a GTA VI identificam o contexto de uso. A licença deste projeto cobre as modificações aqui publicadas e não concede direitos sobre conteúdo de terceiros.
+
+Se você representa um titular de direitos e identificou material específico que merece revisão, abra uma [issue](https://github.com/Eric55757/VentanIa/issues/new) indicando o arquivo, as linhas ou o commit e a obra em questão. Isso permite avaliar o trecho apontado e corrigir o problema sem expor dados pessoais em público.
 
 ## Recursos
 
 - Limites de 10, 12, 15, 20, 30, 40, 60 e 120 FPS, além de Auto.
 - Com um limite numérico, a opção de intro usa o início da decodificação de áudio como sinal para aplicar 30 FPS por 15 segundos. Depois restaura o limite escolhido. O áudio pode começar antes da cena.
 - O limite permanece o mesmo nos menus e no mapa. A geração de quadros continua sob controle do Vodka.
+- O novo [ícone do Windows](VentanIa.ico) vem incorporado ao launcher em sete tamanhos, de 16 a 256 pixels. O arquivo separado é opcional.
 - O cabeçalho identifica o VentanIa e dá crédito ao Vodka. O botão de atualização do rodapé fica inativo. Outros componentes originais podem acessar a rede.
 
 ## Gerar no Windows x64
@@ -26,7 +35,7 @@ node --check dist/ui.mjs
 ```
 
 3. Copie apenas dist/VentanIa.exe e dist/vodka.exe para uma **cópia** da instalação completa. Preserve os arquivos originais.
-4. Abra VentanIa.exe. Confira se o caminho do motor aponta para o vodka.exe da cópia. O nome do motor, as pastas de configuração e algumas referências visuais internas ao Vodka foram mantidos por compatibilidade.
+4. Abra `VentanIa.exe`. Se o Explorador ainda mostrar o ícone antigo, renomeie o launcher para `VentanIa Launcher.exe` e abra-o pelo novo nome. Confira se o caminho do motor aponta para o vodka.exe da cópia. O nome do motor, as pastas de configuração e algumas referências visuais internas ao Vodka foram mantidos por compatibilidade.
 
 Para testar, escolha 15 FPS e ative a intro. Verifique no F9 a mudança para 30 e o retorno a 15. Repita com a opção desativada. A identificação de quadros gerados depende do contador usado.
 
