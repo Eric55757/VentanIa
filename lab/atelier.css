@@ -1,0 +1,46 @@
+#app-frame{--edge:color-mix(in srgb,var(--fg) 72%,var(--bg));--dot:color-mix(in srgb,var(--fg) 14%,transparent);--paper:color-mix(in srgb,var(--bg-elevated) 85%,var(--bg));--headline:Impact,"Arial Narrow",sans-serif}
+#app-frame .canvas,#app-frame .settings-scroll{background:radial-gradient(var(--dot) .85px,transparent 1px) 0 0/9px 9px,var(--bg)}
+#app-frame .top,#app-frame .tabs,#app-frame .actionbar{background:var(--bg-elevated);border-color:var(--edge);border-width:2px}
+#app-frame :is(.nv,.tab,.btn,.picker,.select-wrap,.theme-chip,.foot-status,.play-btn,.preset-card,.select-native,.input,.search,.row-tag,.segmented,.console-chip){border-radius:1px;transform:none;font-style:normal}
+#app-frame :is(h2,h3,.adv-section-title,.nv,.brand b,.tab,.preset-card,.play-btn,.vx-head){font-family:var(--headline);font-weight:400;letter-spacing:.045em;text-transform:uppercase;font-style:normal}
+#app-frame .tab{font:700 13px Consolas,monospace;letter-spacing:.04em;padding-inline:10px}
+#app-frame .tab[aria-selected=true],#app-frame .nv[aria-selected=true]{color:var(--accent-fg);background:var(--accent);outline:2px solid currentColor;outline-offset:-3px}
+#app-frame .slab,#app-frame .tab-track .ul{display:none}
+#app-frame .tab-track{overflow-x:auto;scrollbar-width:thin}
+#app-frame .settings-group:not(.vx-area),#app-frame #row-info:not(:empty),#app-frame #vram-card:not([hidden]),.vx-card,.vx-detail{background:var(--paper);border:2px solid var(--edge);border-radius:0;box-shadow:4px 4px 0 var(--edge);padding:14px 18px;margin:6px 7px 18px 2px}
+#app-frame .settings-group:not(.vx-area){padding:16px 20px}
+#app-frame .setting-row{border-radius:0}
+#app-frame .top small{color:var(--fg-muted)!important}
+#app-frame .nv:before{display:inline-grid;place-items:center;width:20px;font:18px "Segoe MDL2 Assets";margin-right:9px}
+.nv[data-tab=Settings]:before{content:"\E713"}.nv[data-tab=Saves]:before{content:"\E74E"}.nv[data-tab=Mods]:before{content:"\E74C"}.nv[data-tab=System]:before{content:"\E7F8"}
+@media(min-width:1240px){
+#app-frame{--rail:clamp(170px,13vw,224px);box-sizing:border-box;padding-left:var(--rail)}
+#app-frame:before{content:"";position:fixed;inset:0 auto 0 0;width:var(--rail);background:repeating-linear-gradient(0deg,#111 0px,#111 2px,#151515 3px);pointer-events:none}
+#app-frame .top{position:static;min-height:46px;height:54px;padding:0 26px}
+#app-frame .top:before{content:"VENTANIA  /  LAUNCHER";font:19px var(--headline);letter-spacing:.05em;color:var(--fg)}
+#app-frame .top .brand,#app-frame .top .nav{position:fixed;left:12px;width:calc(var(--rail) - 24px);color:white;z-index:4;display:flex;box-sizing:border-box}
+#app-frame .top .brand{top:18px;height:58px;justify-content:flex-start;border-bottom:2px solid #383838;font-size:20px;gap:9px;padding:0 5px}
+#app-frame .top .nav{top:95px;flex-direction:column;align-items:stretch;gap:6px;height:auto;margin:0}
+#app-frame .nav:before{content:"NAVIGATION";font:11px Consolas,monospace;letter-spacing:2px;color:#aaa;margin:0 8px 9px}
+#app-frame .nav .nv{display:flex;align-items:center;justify-content:flex-start;height:43px;padding:0 11px;font:700 14px Consolas,monospace;letter-spacing:.06em}
+#app-frame .nav .nv:not([aria-selected=true]){color:#bbb;background:transparent}
+#app-frame .nav .nv:hover{color:white;background:#45387b}
+}
+.settings-layout:has(.vx-area){display:block!important}
+.settings-layout:has(.vx-area)>.inspector{display:none!important}
+.vx-area{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:18px;padding:12px 6px 32px}
+.vx-area .vx-title{grid-column:1/-1}
+.vx-title p,.vx-detail p,.vx-card p{color:var(--fg-muted);line-height:1.55;margin:6px 0 0;font-size:14px}
+.vx-head{font-size:31px;line-height:1.2}
+.vx-tag{font:700 12px Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-muted)}
+.vx-card .setting-row{padding:12px 0;min-height:60px;border-bottom:1px solid var(--border)}
+.vx-card .setting-desc{display:none}
+.vx-card .setting-label{font-size:15px}
+.vx-detail{position:sticky;top:12px;align-self:start}
+.vx-detail .vx-head{font-size:24px;margin:14px 0}
+.vx-symbol{display:inline-grid;place-items:center;border:2px solid var(--edge);width:41px;height:41px;background:var(--accent);color:var(--accent-fg);font:21px "Segoe MDL2 Assets";margin-right:12px;vertical-align:middle}
+.vx-help{display:flex;align-items:center;justify-content:space-between;background:none;color:var(--fg);font:600 15px var(--font-sans);border:none;text-align:left;padding:15px 6px;width:100%;cursor:pointer}
+.vx-card [data-vx]:is(:hover,:focus-within),.vx-help[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 3px 0 var(--accent);padding-left:10px}
+.vx-detail hr{border:none;border-top:1px solid var(--border-strong);margin:20px 0}
+@media(max-width:900px){.vx-area{display:block}.vx-detail{position:static}.vx-title{margin-bottom:14px}}
+:root[data-theme=arcade]{color-scheme:light}
